@@ -1,0 +1,47 @@
+/* v0.6: encounter first, compact library, persistent dice panel. */
+.combat-shell{max-width:1680px}
+.library-drawer{padding:0;margin:0 0 16px;scroll-margin-top:14px;overflow:hidden}
+.library-drawer>summary{display:flex;gap:12px;align-items:center;list-style:none;cursor:pointer;padding:11px 16px}
+.library-drawer>summary::-webkit-details-marker{display:none}
+.library-drawer>summary:hover{background:#ffffff05}
+.library-summary-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid #86764e;border-radius:5px;background:#29362a;color:var(--gold2);font-size:20px}
+.library-summary-copy{flex:1;min-width:0}
+.library-summary-copy strong{display:block;font:400 20px/1.2 var(--serif);color:var(--gold2)}
+.library-summary-copy small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.library-summary-action{font-size:12px;color:var(--gold2);white-space:nowrap}
+.library-summary-action:before{content:"Abrir  +"}
+.library-drawer[open] .library-summary-action:before{content:"Recolher  −"}
+.library-drawer-content{border-top:1px solid #a894642f;padding:14px 16px 16px}
+.library-tools{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.library-tools>div{flex:1 1 180px;max-width:460px}
+.library-drawer .library-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:8px;max-height:260px;overflow:auto;padding:2px;margin-top:12px;overscroll-behavior:contain;scrollbar-color:#786c50 #17231c}
+.library-drawer .library-item{padding:10px}
+.library-drawer .library-item h3{font-size:19px;margin:3px 0}
+.library-drawer .library-meta{margin-bottom:7px}
+.library-drawer .cb-empty{grid-column:1/-1;padding:14px}
+.combat-live-workspace{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(360px,1fr);gap:16px;align-items:start}
+.combat-live-workspace>.combat-encounter{grid-column:1;grid-row:1;min-width:0}
+.combat-live-workspace>.dice-panel{grid-column:2;grid-row:1;position:sticky;top:12px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;scrollbar-color:#786c50 #17231c;margin:0;padding:15px;scroll-margin-top:12px}
+.combat-live-workspace .dice-layout{grid-template-columns:1fr;gap:13px}
+.combat-live-workspace .dice-panel>.cb-section-head{padding-bottom:10px;margin-bottom:10px}
+.combat-live-workspace .dice-panel h2{font-size:25px}
+.combat-live-workspace .dice-line{grid-template-columns:minmax(40px,.8fr) minmax(64px,1fr) minmax(60px,1fr) auto auto;gap:5px;padding:8px}
+.combat-live-workspace .dice-icon{display:none}
+.combat-live-workspace .dice-line .cb-button{padding:7px 8px;font-size:11px}
+.combat-live-workspace .dice-line label{font-size:10px}
+.combat-live-workspace .dice-line input,.combat-live-workspace .dice-line select{height:35px;padding:5px;font-size:13px}
+.combat-live-workspace .dice-lines{max-height:min(250px,30vh);overflow:auto;overscroll-behavior:contain;padding:1px;scrollbar-color:#786c50 #17231c}
+.combat-live-workspace .dice-actions{margin-top:9px;gap:6px}
+.combat-live-workspace .dice-actions #dice-all{min-width:0;padding:8px 12px}
+.combat-live-workspace .dice-hint{font-size:11px;margin:4px 0 8px}
+.combat-live-workspace .dice-result{padding:13px;min-height:88px;max-height:min(280px,35vh);overflow:auto;overscroll-behavior:contain;scrollbar-color:#786c50 #17231c}
+.combat-live-workspace .dice-grand{font-size:43px}
+.combat-live-workspace .dice-result-line{padding-top:8px;margin-top:9px}
+.combat-live-workspace .dice-face{min-width:29px;min-height:28px;padding:3px 6px;font-size:12px}
+.combat-live-workspace .dice-history{padding:9px 10px;margin-top:8px}
+.combat-live-workspace #dice-history-list{max-height:180px;overflow:auto;overscroll-behavior:contain}
+.combat-live-workspace .encounter-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+@media(min-width:1100px){.combat-heading{min-height:130px;padding:18px 25px}.combat-hero-crest{width:76px}.combat-heading h1{font-size:43px;margin:5px 0}.combat-heading p{font-size:13px}.combat-shell{padding-top:18px}.combat-jumps{padding-top:10px}.combat-privacy{margin-top:8px}.combat-live-workspace>.combat-encounter{padding:18px}}
+@media(max-width:950px){.combat-live-workspace{grid-template-columns:minmax(0,1fr)}.combat-live-workspace>.dice-panel{position:static;grid-column:1;grid-row:1;max-height:none;overflow:visible}.combat-live-workspace>.combat-encounter{grid-column:1;grid-row:2}.combat-live-workspace .dice-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.combat-live-workspace .dice-lines{max-height:250px}.combat-live-workspace .dice-result{max-height:280px}}
+@media(max-width:700px){.combat-live-workspace .dice-layout{grid-template-columns:1fr}.library-drawer>summary{padding:10px}.library-summary-copy strong{font-size:18px}.library-summary-copy small{font-size:10px}.library-summary-action{font-size:11px}}
+@media(max-width:360px){.combat-live-workspace .dice-line{grid-template-columns:minmax(32px,.7fr) minmax(49px,1fr) minmax(48px,1fr) auto auto;gap:3px;padding:5px}.combat-live-workspace .dice-line .cb-button{padding:6px 5px}.library-summary-icon{display:none}}
