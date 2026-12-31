@@ -40,7 +40,7 @@ function addFighter(s){
  const names=new Set(state.fighters.map(f=>f.name));let name=s.name,n=2;while(names.has(name))name=s.name.slice(0,90)+' #'+n++;
  const f={id:uid(),name,sheet:JSON.parse(JSON.stringify(s)),hp:s.maxHp};save({...state,fighters:[...state.fighters,f]},name+' adicionado ao combate.');
 }
-function changeHp(id,delta){const f=state.fighters.find(x=>x.id===id);if(!f)return;const next=alterHp(f,delta);if(save({...state,fighters:state.fighters.map(x=>x.id===id?next:x)},next.name+': '+next.hp+' / '+next.sheet.maxHp+' HP.',false)){const c=$('encounter-list').querySelector('[data-fighter="'+id+'"]');if(c)updateHp(c,next);else renderEncounter();renderSummary()}}
+function changeHp(id,delta){const f=state.fighters.find(x=>x.id===id);if(!f)return;const next=alterHp(f,delta);if(save({...state,fighters:state.fighters.map(x=>x.id===id?next:x)},next.name+': '+next.hp+' / '+next.sheet.maxHp+' HP.',false)){const c=[...$('encounter-list').querySelectorAll('.fighter')].find(n=>n.dataset.fighter===id);if(c)updateHp(c,next);else renderEncounter();renderSummary()}}
 function updateHp(card,f){
  const max=f.sheet.maxHp,pct=f.hp/max*100;
  card.classList.toggle('defeated',f.hp===0);card.querySelector('.fighter-state').textContent=f.hp===0?'0 HP': 'Em combate';
@@ -49,7 +49,7 @@ function updateHp(card,f){
 function renderSummary(){const host=$('encounter-summary');host.replaceChildren();for(const [n,label] of [[state.fighters.length,'participantes'],[state.fighters.filter(f=>f.hp>0).length,'com HP'],[state.fighters.filter(f=>f.hp===0).length,'com 0 HP']]){const t=el('span');t.append(el('strong','',String(n)),' '+label);host.append(t)}$('reset-hp').disabled=!state.fighters.length;$('clear-encounter').disabled=!state.fighters.length&&!state.encounterName}
 function attribute(name,value){const a=el('div','attribute');a.append(el('span','',name),el('strong','',value));return a}
 function renderEncounter(){
- const host=$('encounter-list'),opened=new Set([...host.querySelectorAll('.fighter')].filter(c=>c.querySelector('details')?.open).map(c=>c.dataset.fighter));host.replaceChildren();renderSummary();
+ const host=$('encounter-list'),opened=new Map([...host.querySelectorAll('.fighter')].map(c=>[c.dataset.fighter,!!c.querySelector('details')?.open]));host.replaceChildren();renderSummary();
  if(!state.fighters.length){const empty=el('div','cb-empty');empty.append(el('strong','','Nenhum participante'),el('span','','Adicione fichas da biblioteca para iniciar um encontro. Você pode incluir várias cópias da mesma criatura.'));host.append(empty);return}
  for(const f of state.fighters){const s=f.sheet,card=el('article','fighter');card.dataset.fighter=f.id;const head=el('div','fighter-head'),title=el('div');title.append(el('span','fighter-type',s.kind),el('h3','',f.name));head.append(title,el('span','fighter-state'));card.append(head);
  const label=el('div','hp-label');label.append(el('span','','PONTOS DE VIDA'),el('strong','hp-number'));const track=el('div','hp-track');track.setAttribute('role','progressbar');track.setAttribute('aria-label','Vida de '+f.name);track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax',String(s.maxHp));track.append(el('div','hp-fill'));card.append(label,track);
@@ -58,7 +58,7 @@ function renderEncounter(){
  tools.append(amount,button('− Dano',()=>apply(-1),'damage'),button('+ Cura',()=>apply(1),'heal'));card.append(tools);
  const quick=el('div','quick-hp');for(const n of [-10,-5,-1,1,5,10])quick.append(button((n>0?'+':'')+n,()=>changeHp(f.id,n),n<0?'damage':'heal'));card.append(quick);
  const grid=el('div','attribute-grid');if(s.defense)grid.append(attribute('Defesa / CA',s.defense));for(const line of s.attributes.split('\n').filter(x=>x.trim())){const i=line.indexOf(':');grid.append(attribute(i>=0?line.slice(0,i).trim():'Atributo',i>=0?line.slice(i+1).trim():line.trim()))}if(grid.childElementCount)card.append(grid);
- const d=el('details','fighter-details');d.open=opened.has(f.id)||!s.abilities.length?opened.has(f.id):true;d.append(el('summary','','Habilidades e notas · '+s.abilities.length));
+ const d=el('details','fighter-details');d.open=opened.has(f.id)?opened.get(f.id):true;d.append(el('summary','','Habilidades e notas · '+s.abilities.length));
  if(!s.abilities.length)d.append(el('p','fighter-note','Nenhuma habilidade cadastrada.'));
  for(const a of s.abilities){const box=el('div','ability-card');box.append(el('strong','',a.name),el('p','',a.description));d.append(box)}if(s.notes){d.append(el('span','eyebrow','NOTAS DO MESTRE'),el('p','fighter-note',s.notes))}card.append(d);
  const foot=el('div','fighter-footer');foot.append(button('Restaurar HP',()=>changeHp(f.id,s.maxHp)),button('Remover',()=>{if(confirm('Remover '+f.name+' deste encontro?'))save({...state,fighters:state.fighters.filter(x=>x.id!==f.id)},'Participante removido.')}));card.append(foot);updateHp(card,f);host.append(card)}
@@ -78,7 +78,7 @@ $('sheet-form').onsubmit=e=>{e.preventDefault();try{
  if(!editId&&state.sheets.length>=MAX_SHEETS)throw Error('Limite de fichas atingido.');
  const sheets=editId?state.sheets.map(x=>x.id===editId?s:x):[...state.sheets,s];if(save({...state,sheets},editId?'Ficha atualizada. Os participantes atuais mantêm suas fichas originais.':'Ficha criada.'))$('sheet-dialog').close();else $('sheet-error').textContent='Não foi possível salvar a ficha.';
  }catch(e){$('sheet-error').textContent=e.message}};
-$('encounter-name').onchange=()=>{if(!save({...state,encounterName:string($('encounter-name').value,100)},'Nome do encontro salvo.',false))$('encounter-name').value=state.encounterName};
+$('encounter-name').onchange=()=>{if(save({...state,encounterName:string($('encounter-name').value,100)},'Nome do encontro salvo.',false))renderSummary();else $('encounter-name').value=state.encounterName};
 $('reset-hp').onclick=()=>{if(confirm('Restaurar a vida de todos os participantes?'))save({...state,fighters:state.fighters.map(f=>({...f,hp:f.sheet.maxHp}))},'HP restaurado.')};
 $('clear-encounter').onclick=()=>{if(confirm('Encerrar o encontro e remover todos os participantes? As fichas da biblioteca serão preservadas.'))save({...state,fighters:[],encounterName:''},'Encontro encerrado.')};
 $('export-data').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='a-torre-combate-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message('Backup solicitado.')};
